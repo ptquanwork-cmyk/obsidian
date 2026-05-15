@@ -1,0 +1,92 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: jayvault
+      POSTGRES_USER: jayvault
+      POSTGRES_PASSWORD: jayvault
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U jayvault -d jayvault"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build:
+      context: ./services/api
+    env_file:
+      - .env.example
+    environment:
+      VAULT_ROOT: /workspace
+      RAW_NEWS_PATH: /workspace/raw/news
+      RAW_ARCHIVE_PATH: /workspace/raw/old news
+      WIKI_PATH: /workspace/wiki
+      PROCESSED_PATH: /workspace/Processed
+      DASHBOARD_DATA_PATH: /workspace/dashboard-data.json
+    ports:
+      - "8000:8000"
+    volumes:
+      - ..:/workspace
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  worker:
+    build:
+      context: ./workers/processor
+    env_file:
+      - .env.example
+    environment:
+      PYTHONPATH: /app:/services/api
+      VAULT_ROOT: /workspace
+    volumes:
+      - ..:/workspace
+      - ./services/api:/services/api
+    depends_on:
+      - api
+      - redis
+      - postgres
+
+  dashboard:
+    build:
+      context: ./apps/dashboard
+    environment:
+      NEXT_PUBLIC_API_BASE_URL: http://localhost:8000
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+
+  n8n:
+    image: n8nio/n8n:latest
+    ports:
+      - "5678:5678"
+    environment:
+      N8N_HOST: localhost
+      N8N_PORT: 5678
+      N8N_PROTOCOL: http
+      WEBHOOK_URL: http://localhost:5678/
+      GENERIC_TIMEZONE: Asia/Ho_Chi_Minh
+    volumes:
+      - n8n_data:/home/node/.n8n
+
+volumes:
+  postgres_data:
+  n8n_data:
+

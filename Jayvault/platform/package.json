@@ -1,0 +1,13 @@
+{
+  "name": "jayvault-platform",
+  "private": true,
+  "workspaces": [
+    "apps/dashboard"
+  ],
+  "scripts": {
+    "dev:dashboard": "npm --workspace apps/dashboard run dev",
+    "build:dashboard": "npm --workspace apps/dashboard run build",
+    "lint:dashboard": "npm --workspace apps/dashboard run lint"
+  }
+}
+

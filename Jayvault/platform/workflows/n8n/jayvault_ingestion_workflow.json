@@ -1,0 +1,81 @@
+{
+  "name": "JayVault Raw News Ingestion",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 5
+            }
+          ]
+        }
+      },
+      "id": "poll-raw-news",
+      "name": "Poll Every 5 Minutes",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.JAYVAULT_API_URL}}/api/v1/ingest/refresh",
+        "sendBody": true,
+        "contentType": "json",
+        "jsonBody": "{ \"source_type\": \"news\", \"force_reprocess\": false }"
+      },
+      "id": "trigger-refresh",
+      "name": "Trigger FastAPI Refresh",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [260, 0]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "number": [
+            {
+              "value1": "={{$json.data.processed_count}}",
+              "operation": "larger",
+              "value2": 0
+            }
+          ]
+        }
+      },
+      "id": "new-items-check",
+      "name": "New Items?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [520, 0]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{$env.JAYVAULT_API_URL}}/api/v1/dashboard/raw"
+      },
+      "id": "fetch-dashboard",
+      "name": "Fetch Dashboard State",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [780, -100]
+    }
+  ],
+  "connections": {
+    "Poll Every 5 Minutes": {
+      "main": [[{ "node": "Trigger FastAPI Refresh", "type": "main", "index": 0 }]]
+    },
+    "Trigger FastAPI Refresh": {
+      "main": [[{ "node": "New Items?", "type": "main", "index": 0 }]]
+    },
+    "New Items?": {
+      "main": [[{ "node": "Fetch Dashboard State", "type": "main", "index": 0 }], []]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
+

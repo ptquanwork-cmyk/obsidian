@@ -1,0 +1,194 @@
+{
+  "vaultName": "Jayvault",
+  "generatedAt": "2026-05-15T12:04:11+07:00",
+  "dashboardVersion": "2.0.0",
+  "automation": {
+    "mode": "local-backend",
+    "serviceUrl": "http://127.0.0.1:8767",
+    "refreshEndpoint": "/api/refresh",
+    "dataEndpoint": "/api/dashboard-data",
+    "rawWatchPath": "raw/news",
+    "archivePath": "raw/old news/YYYY-MM-DD",
+    "status": "ready"
+  },
+  "reports": [
+    {
+      "title": "001 - 2026-05-14.md",
+      "type": "news",
+      "date": "2026-05-14",
+      "path": "Processed/Report of news/001 - 2026-05-14.md"
+    },
+    {
+      "title": "001 - 2026-05-14.md",
+      "type": "master",
+      "date": "2026-05-14",
+      "path": "Processed/MASTER Report/001 - 2026-05-14.md"
+    }
+  ],
+  "pdfReports": [
+    {
+      "title": "001 - 2026-05-14.pdf",
+      "type": "pdf",
+      "date": "2026-05-14",
+      "path": "Processed/PDF Reports/001 - 2026-05-14.pdf"
+    }
+  ],
+  "days": [
+    {
+      "date": "2026-05-14",
+      "headline": "Can Gio infrastructure leads the daily Vietnam development narrative",
+      "summary": "The strongest market signal is the proposed Rung Sac Road expansion, which could unlock southern Ho Chi Minh City real estate and tourism connectivity; a second theme shows traditional craft villages using digital storytelling to build consumer and cultural value.",
+      "categories": [
+        {
+          "name": "Vietnam Corporate News",
+          "industries": [
+            {
+              "name": "Real Estate",
+              "items": [
+                {
+                  "id": "2026-05-14-news-001",
+                  "title": "Rung Sac Road expansion could unlock Can Gio real estate and tourism flows",
+                  "category": "Vietnam Corporate News",
+                  "industry": "Real Estate",
+                  "geography": "Vietnam",
+                  "companies": [
+                    "Cong ty CP Do thi Du lich Can Gio",
+                    "Vingroup"
+                  ],
+                  "themes": [
+                    "Infrastructure",
+                    "Urbanization",
+                    "Real Estate Catalyst"
+                  ],
+                  "summary": "HCMC has allowed the Can Gio urban-tourism developer to study a PPP proposal to widen Rung Sac Road from 6 to 10 lanes.",
+                  "details": "The more than 35 km corridor is the key road link from central HCMC to Can Gio, and the proposed expansion is tied to future traffic from Can Gio bridge, the coastal urban area, Vung Tau, Long Thanh Airport, and the Ben Luc - Long Thanh expressway corridor.",
+                  "marketImpact": "Positive long-term signal for Can Gio land accessibility, construction demand, southern HCMC services, and Vingroup-linked urban development exposure, but still subject to approval, financing, and environmental execution risk.",
+                  "risks": [
+                    "Proposal-stage approval risk",
+                    "PPP financing uncertainty",
+                    "Environmental sensitivity in mangrove/coastal areas",
+                    "Traffic demand depends on adjacent project completion"
+                  ],
+                  "opportunities": [
+                    "Transport-led land value uplift",
+                    "Construction and materials demand",
+                    "Tourism and service-sector activation",
+                    "Improved connectivity to Long Thanh Airport and regional corridors"
+                  ],
+                  "source": {
+                    "label": "Thanh Nien",
+                    "url": "https://thanhnien.vn/toan-canh-tuyen-duong-rung-sac-xuyen-rung-can-gio-sap-mo-rong-len-10-lan-xe-185260513235829858.htm",
+                    "rawPath": "raw/old news/2026-05-14/Toàn cảnh tuyến đường Rừng Sác xuyên rừng Cần Giờ sắp mở rộng lên 10 làn xe.md"
+                  },
+                  "wikiNotes": [
+                    {
+                      "title": "Can Gio - Rung Sac Road Expansion",
+                      "path": "wiki/Vietnam Enterprises/Real Estate/Can Gio - Rung Sac Road Expansion.md"
+                    }
+                  ],
+                  "reports": [
+                    {
+                      "title": "001 - 2026-05-14.md",
+                      "path": "Processed/Report of news/001 - 2026-05-14.md",
+                      "anchor": "can-gio-rung-sac-road-expansion-is-a-transport-catalyst-for-southern-hcmc-real-estate"
+                    },
+                    {
+                      "title": "MASTER 001 - 2026-05-14.md",
+                      "path": "Processed/MASTER Report/001 - 2026-05-14.md",
+                      "anchor": "executive-synthesis"
+                    }
+                  ],
+                  "tags": [
+                    "#source/news",
+                    "#company/vietnam",
+                    "#sector/real-estate",
+                    "#sector/construction",
+                    "#macro/infrastructure",
+                    "#macro/urbanization"
+                  ],
+                  "processedAt": "2026-05-14T12:14:23+07:00"
+                }
+              ]
+            },
+            {
+              "name": "Consumer Goods",
+              "items": [
+                {
+                  "id": "2026-05-14-news-002",
+                  "title": "Traditional craft villages gain visibility through digital-era storytelling",
+                  "category": "Vietnam Corporate News",
+                  "industry": "Consumer Goods",
+                  "geography": "Vietnam",
+                  "companies": [],
+                  "themes": [
+                    "Heritage Economy",
+                    "Consumer Goods",
+                    "Cultural Tourism"
+                  ],
+                  "summary": "A Ho Chi Minh City Book Street exhibition uses 19 photo sets to promote craft villages through youth media and cultural storytelling.",
+                  "details": "The exhibit features craft clusters across HCMC, Dong Nai, Dong Thap, Tay Ninh, and other localities, including ceramics, rice paper, mat weaving, bamboo screens, lacquer, incense, salt, basketry, woodcraft, brocade, and lion-head making.",
+                  "marketImpact": "Soft positive signal for heritage consumer goods, local tourism, experiential retail, publishing, and rural SME development, though monetization depends on distribution, branding, and e-commerce channels.",
+                  "risks": [
+                    "Weak conversion from cultural visibility to revenue",
+                    "Fragmented producer base",
+                    "Authenticity risk if commercialization bypasses artisans"
+                  ],
+                  "opportunities": [
+                    "Craft-village tourism routes",
+                    "Premium handmade goods branding",
+                    "Youth-led digital marketing",
+                    "OCOP and local retail channel development"
+                  ],
+                  "source": {
+                    "label": "Thanh Nien",
+                    "url": "https://thanhnien.vn/lang-nghe-viet-trong-thoi-dai-so-giu-hon-xua-bang-cach-ke-moi-18526051410574712.htm",
+                    "rawPath": "raw/old news/2026-05-14/Làng nghề Việt trong thời đại số Giữ hồn xưa bằng cách kể mới.md"
+                  },
+                  "wikiNotes": [
+                    {
+                      "title": "Vietnam Traditional Craft Villages - Digital Heritage Promotion",
+                      "path": "wiki/Vietnam Enterprises/Consumer Goods/Vietnam Traditional Craft Villages - Digital Heritage Promotion.md"
+                    }
+                  ],
+                  "reports": [
+                    {
+                      "title": "001 - 2026-05-14.md",
+                      "path": "Processed/Report of news/001 - 2026-05-14.md",
+                      "anchor": "digital-storytelling-gives-traditional-craft-villages-a-clearer-consumer-and-tourism-channel"
+                    },
+                    {
+                      "title": "MASTER 001 - 2026-05-14.md",
+                      "path": "Processed/MASTER Report/001 - 2026-05-14.md",
+                      "anchor": "executive-synthesis"
+                    }
+                  ],
+                  "tags": [
+                    "#source/news",
+                    "#company/vietnam",
+                    "#sector/consumer-goods",
+                    "#sector/retail",
+                    "#macro/consumer-demand",
+                    "#macro/rural-economy"
+                  ],
+                  "processedAt": "2026-05-14T12:14:23+07:00"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "International Corporate News",
+          "industries": []
+        },
+        {
+          "name": "Vietnam Macro",
+          "industries": []
+        },
+        {
+          "name": "International Macro",
+          "industries": []
+        }
+      ]
+    }
+  ]
+}

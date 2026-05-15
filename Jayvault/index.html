@@ -1,0 +1,1766 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JayVault Intelligence Dashboard</title>
+  <link rel="icon" href="data:,">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #080909;
+      --bg-2: #0f1112;
+      --panel: rgba(18, 20, 21, 0.78);
+      --panel-strong: rgba(25, 27, 28, 0.92);
+      --line: rgba(240, 236, 224, 0.14);
+      --line-strong: rgba(240, 236, 224, 0.26);
+      --text: #f6f1e7;
+      --muted: #a9a49a;
+      --soft: #d9d1c2;
+      --accent: #e8d8ad;
+      --accent-2: #9ff1dc;
+      --warning: #f2b66d;
+      --danger: #ff8e86;
+      --good: #91e8a8;
+      --shadow: 0 22px 70px rgba(0, 0, 0, 0.35);
+      --radius: 8px;
+      --focus: 0 0 0 3px rgba(232, 216, 173, 0.22);
+    }
+
+    [data-theme="light"] {
+      color-scheme: light;
+      --bg: #f4f0e6;
+      --bg-2: #ebe4d6;
+      --panel: rgba(255, 252, 244, 0.84);
+      --panel-strong: rgba(255, 252, 244, 0.96);
+      --line: rgba(29, 31, 32, 0.13);
+      --line-strong: rgba(29, 31, 32, 0.24);
+      --text: #171817;
+      --muted: #656158;
+      --soft: #34342f;
+      --accent: #7a5d20;
+      --accent-2: #0b766b;
+      --shadow: 0 22px 70px rgba(37, 32, 20, 0.13);
+      --focus: 0 0 0 3px rgba(122, 93, 32, 0.2);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      min-height: 100%;
+      scroll-behavior: smooth;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      min-height: 100%;
+      margin: 0;
+      background:
+        linear-gradient(135deg, rgba(232, 216, 173, 0.09), transparent 26%),
+        linear-gradient(315deg, rgba(159, 241, 220, 0.08), transparent 24%),
+        var(--bg);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+      letter-spacing: 0;
+    }
+
+    body::before {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      content: "";
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 72px 72px;
+      mask-image: linear-gradient(to bottom, black, transparent 78%);
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+      letter-spacing: 0;
+    }
+
+    button,
+    select,
+    summary {
+      cursor: pointer;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    summary:focus-visible,
+    a:focus-visible {
+      outline: none;
+      box-shadow: var(--focus);
+    }
+
+    .shell {
+      min-height: 100vh;
+    }
+
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      border-bottom: 1px solid var(--line);
+      background: color-mix(in srgb, var(--bg) 74%, transparent);
+      backdrop-filter: blur(18px);
+    }
+
+    .nav-inner {
+      width: min(1540px, calc(100% - 48px));
+      min-height: 78px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 240px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .brand {
+      display: grid;
+      gap: 2px;
+    }
+
+    .brand strong {
+      font-size: 15px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .brand span,
+    .nav-links a,
+    .status-line,
+    .eyebrow,
+    .vertical-mark {
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .nav-links {
+      display: flex;
+      justify-content: center;
+      gap: 28px;
+      min-width: 0;
+    }
+
+    .nav-links a {
+      transition-property: color;
+      transition-duration: 160ms;
+      transition-timing-function: ease-out;
+    }
+
+    .nav-links a:hover {
+      color: var(--text);
+    }
+
+    .nav-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .button {
+      min-height: 42px;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius);
+      background: color-mix(in srgb, var(--panel-strong) 78%, transparent);
+      color: var(--text);
+      padding: 9px 13px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: none;
+      transition-property: transform, border-color, background-color, color;
+      transition-duration: 160ms;
+      transition-timing-function: ease-out;
+    }
+
+    .button:hover {
+      border-color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 10%, var(--panel-strong));
+    }
+
+    .button:active {
+      transform: scale(0.98);
+    }
+
+    .button.primary {
+      border-color: color-mix(in srgb, var(--accent) 72%, transparent);
+      background: var(--accent);
+      color: #14130f;
+      font-weight: 760;
+    }
+
+    .button.ghost {
+      background: transparent;
+    }
+
+    .button[disabled] {
+      cursor: wait;
+      opacity: 0.72;
+    }
+
+    .stage {
+      position: relative;
+      width: min(1540px, calc(100% - 48px));
+      margin: 0 auto;
+      padding: 86px 0 44px;
+    }
+
+    .vertical-mark {
+      position: absolute;
+      right: 0;
+      top: 208px;
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+      color: color-mix(in srgb, var(--muted) 72%, transparent);
+    }
+
+    .hero {
+      min-height: 520px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 390px;
+      gap: 54px;
+      align-items: end;
+      padding-right: 42px;
+    }
+
+    .hero h1 {
+      max-width: 1180px;
+      margin: 0;
+      font-size: clamp(54px, 9.4vw, 132px);
+      line-height: 0.96;
+      font-weight: 820;
+      text-wrap: balance;
+    }
+
+    .hero h1 em {
+      color: var(--accent);
+      font-style: italic;
+      font-weight: 560;
+    }
+
+    .hero-copy {
+      display: grid;
+      gap: 18px;
+      align-self: end;
+    }
+
+    .hero-copy p {
+      margin: 0;
+      color: var(--soft);
+      font-size: 17px;
+      text-wrap: pretty;
+    }
+
+    .status-card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+      padding: 18px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .status-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--good);
+      box-shadow: 0 0 0 4px color-mix(in srgb, var(--good) 16%, transparent);
+    }
+
+    .status-dot.warn {
+      background: var(--warning);
+      box-shadow: 0 0 0 4px color-mix(in srgb, var(--warning) 16%, transparent);
+    }
+
+    .metrics {
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      margin-top: 58px;
+    }
+
+    .metric {
+      min-height: 144px;
+      padding: 28px 22px;
+      border-right: 1px solid var(--line);
+      display: grid;
+      align-content: end;
+      gap: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .metric:last-child {
+      border-right: none;
+    }
+
+    .metric strong {
+      display: block;
+      font-size: clamp(36px, 4.6vw, 70px);
+      line-height: 0.95;
+      font-weight: 760;
+    }
+
+    .metric span {
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .main {
+      width: min(1540px, calc(100% - 48px));
+      margin: 0 auto 72px;
+      display: grid;
+      grid-template-columns: 320px minmax(0, 1fr);
+      gap: 28px;
+      align-items: start;
+    }
+
+    .rail {
+      position: sticky;
+      top: 102px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+      overflow: hidden;
+    }
+
+    .panel-header {
+      min-height: 64px;
+      border-bottom: 1px solid var(--line);
+      padding: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .timeline {
+      display: grid;
+    }
+
+    .day-button {
+      min-height: 72px;
+      border: 0;
+      border-bottom: 1px solid var(--line);
+      background: transparent;
+      color: var(--text);
+      padding: 16px;
+      text-align: left;
+      display: grid;
+      gap: 6px;
+      transition-property: background-color, color;
+      transition-duration: 160ms;
+      transition-timing-function: ease-out;
+    }
+
+    .day-button:last-child {
+      border-bottom: 0;
+    }
+
+    .day-button:hover,
+    .day-button.active {
+      background: color-mix(in srgb, var(--accent) 12%, transparent);
+    }
+
+    .day-button strong {
+      font-size: 15px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .day-button span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .filter-panel {
+      padding: 14px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .field {
+      min-width: 0;
+      display: grid;
+      gap: 6px;
+    }
+
+    .field label {
+      color: var(--muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      min-height: 42px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: color-mix(in srgb, var(--bg-2) 84%, transparent);
+      color: var(--text);
+      padding: 9px 11px;
+    }
+
+    .content {
+      min-width: 0;
+      display: grid;
+      gap: 28px;
+    }
+
+    .section {
+      display: grid;
+      gap: 18px;
+      scroll-margin-top: 96px;
+    }
+
+    .section-heading {
+      border-top: 1px solid var(--line);
+      padding-top: 28px;
+      display: grid;
+      grid-template-columns: 120px minmax(0, 1fr);
+      gap: 28px;
+      align-items: start;
+    }
+
+    .section-number {
+      color: var(--accent);
+      font-size: 64px;
+      line-height: 0.88;
+      font-weight: 620;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .section-heading h2 {
+      margin: 0;
+      font-size: clamp(34px, 5vw, 76px);
+      line-height: 1;
+      text-wrap: balance;
+    }
+
+    .daily-brief {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 14%, var(--panel)), var(--panel) 50%, color-mix(in srgb, var(--accent-2) 9%, var(--panel)));
+      backdrop-filter: blur(18px);
+      padding: 26px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 260px;
+      gap: 28px;
+      box-shadow: var(--shadow);
+    }
+
+    .daily-brief h3 {
+      margin: 0;
+      font-size: clamp(25px, 3vw, 44px);
+      line-height: 1.05;
+      text-wrap: balance;
+    }
+
+    .daily-brief p {
+      margin: 14px 0 0;
+      color: var(--soft);
+      text-wrap: pretty;
+    }
+
+    .brief-stats {
+      border-left: 1px solid var(--line);
+      padding-left: 24px;
+      display: grid;
+      gap: 12px;
+      align-content: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .brief-stats span {
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .brief-stats strong {
+      display: block;
+      color: var(--text);
+      font-size: 24px;
+      line-height: 1;
+    }
+
+    .intelligence-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .category {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel);
+      backdrop-filter: blur(18px);
+      overflow: hidden;
+    }
+
+    .category > summary {
+      min-height: 84px;
+      list-style: none;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 18px;
+      align-items: center;
+    }
+
+    .category > summary::-webkit-details-marker,
+    .node > summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .category-title {
+      display: flex;
+      gap: 14px;
+      align-items: baseline;
+      min-width: 0;
+    }
+
+    .category-title span {
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .category-title h3 {
+      margin: 0;
+      font-size: 22px;
+      text-wrap: balance;
+    }
+
+    .pill {
+      min-height: 30px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--panel-strong) 74%, transparent);
+      color: var(--soft);
+      padding: 5px 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 650;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .industry {
+      border-top: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: 220px minmax(0, 1fr);
+      gap: 18px;
+      padding: 18px;
+    }
+
+    .industry-name {
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .nodes {
+      display: grid;
+      gap: 10px;
+    }
+
+    .node {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: color-mix(in srgb, var(--panel-strong) 72%, transparent);
+      overflow: hidden;
+      transition-property: border-color, background-color, transform;
+      transition-duration: 180ms;
+      transition-timing-function: ease-out;
+    }
+
+    .node:hover {
+      border-color: color-mix(in srgb, var(--accent) 42%, var(--line));
+      transform: translateY(-1px);
+    }
+
+    .node > summary {
+      list-style: none;
+      min-height: 92px;
+      padding: 18px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .node-title {
+      min-width: 0;
+      display: grid;
+      gap: 8px;
+    }
+
+    .node-title strong {
+      font-size: 18px;
+      line-height: 1.2;
+      text-wrap: pretty;
+    }
+
+    .node-title span {
+      color: var(--muted);
+      font-size: 13px;
+      text-wrap: pretty;
+    }
+
+    .node-body {
+      border-top: 1px solid var(--line);
+      padding: 18px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .node-body p {
+      margin: 0;
+      color: var(--soft);
+      text-wrap: pretty;
+    }
+
+    .node-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .mini-block {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px;
+      background: color-mix(in srgb, var(--bg-2) 56%, transparent);
+    }
+
+    .mini-block h4 {
+      margin: 0 0 8px;
+      color: var(--muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .mini-block ul {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--soft);
+    }
+
+    .mini-block li {
+      margin: 4px 0;
+    }
+
+    .chip-row,
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .action-row a,
+    .action-row button {
+      min-height: 36px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: transparent;
+      color: var(--accent);
+      padding: 7px 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 740;
+      transition-property: border-color, background-color;
+      transition-duration: 160ms;
+      transition-timing-function: ease-out;
+    }
+
+    .action-row a:hover,
+    .action-row button:hover {
+      border-color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 10%, transparent);
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .report-card {
+      min-height: 190px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel);
+      backdrop-filter: blur(18px);
+      padding: 18px;
+      display: grid;
+      align-content: space-between;
+      gap: 18px;
+    }
+
+    .report-card h3 {
+      margin: 0;
+      font-size: 22px;
+      line-height: 1.15;
+      overflow-wrap: anywhere;
+    }
+
+    .report-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .pipeline {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .pipeline-row {
+      min-height: 96px;
+      border-bottom: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: 90px minmax(0, 1fr) 180px;
+      gap: 18px;
+      align-items: center;
+      padding: 18px;
+    }
+
+    .pipeline-row:last-child {
+      border-bottom: none;
+    }
+
+    .pipeline-row strong {
+      color: var(--accent);
+      font-size: 34px;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pipeline-row h3 {
+      margin: 0;
+      font-size: 20px;
+    }
+
+    .pipeline-row p {
+      margin: 6px 0 0;
+      color: var(--muted);
+    }
+
+    .empty {
+      border: 1px dashed var(--line-strong);
+      border-radius: var(--radius);
+      padding: 24px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .toast {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      z-index: 40;
+      max-width: min(420px, calc(100vw - 44px));
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius);
+      background: var(--panel-strong);
+      color: var(--text);
+      box-shadow: var(--shadow);
+      padding: 14px 16px;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition-property: opacity, transform;
+      transition-duration: 180ms;
+      transition-timing-function: ease-out;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    footer {
+      border-top: 1px solid var(--line);
+      width: min(1540px, calc(100% - 48px));
+      margin: 0 auto;
+      padding: 28px 0 46px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+      font-size: 12px;
+    }
+
+    @media (max-width: 1180px) {
+      .nav-inner,
+      .hero,
+      .main {
+        grid-template-columns: 1fr;
+      }
+
+      .nav-links {
+        display: none;
+      }
+
+      .hero {
+        min-height: auto;
+        padding-right: 0;
+      }
+
+      .vertical-mark {
+        display: none;
+      }
+
+      .rail {
+        position: static;
+        grid-template-columns: minmax(0, 1fr) minmax(280px, 0.7fr);
+      }
+
+      .cards-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 760px) {
+      .nav-inner,
+      .stage,
+      .main,
+      footer {
+        width: min(100% - 24px, 1540px);
+      }
+
+      .nav-inner {
+        min-height: 118px;
+        grid-template-columns: 1fr;
+        gap: 12px;
+        padding: 12px 0;
+      }
+
+      .nav-actions {
+        justify-content: stretch;
+        flex-wrap: wrap;
+      }
+
+      .nav-actions .button {
+        flex: 1 1 140px;
+      }
+
+      .stage {
+        padding-top: 44px;
+      }
+
+      .hero h1 {
+        font-size: clamp(48px, 15vw, 76px);
+      }
+
+      .metrics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .metric:nth-child(2) {
+        border-right: none;
+      }
+
+      .metric {
+        min-height: 122px;
+      }
+
+      .rail,
+      .daily-brief,
+      .industry,
+      .node-grid,
+      .cards-grid,
+      .pipeline-row,
+      .section-heading {
+        grid-template-columns: 1fr;
+      }
+
+      .brief-stats {
+        border-left: 0;
+        border-top: 1px solid var(--line);
+        padding-left: 0;
+        padding-top: 18px;
+      }
+
+      .section-number {
+        font-size: 44px;
+      }
+
+      .category > summary,
+      .node > summary {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <script id="jayvault-data" type="application/json">
+{
+  "vaultName": "Jayvault",
+  "generatedAt": "2026-05-15T12:04:11+07:00",
+  "dashboardVersion": "2.0.0",
+  "automation": {
+    "mode": "local-backend",
+    "serviceUrl": "http://127.0.0.1:8767",
+    "refreshEndpoint": "/api/refresh",
+    "dataEndpoint": "/api/dashboard-data",
+    "rawWatchPath": "raw/news",
+    "archivePath": "raw/old news/YYYY-MM-DD",
+    "status": "ready"
+  },
+  "reports": [
+    {
+      "title": "001 - 2026-05-14.md",
+      "type": "news",
+      "date": "2026-05-14",
+      "path": "Processed/Report of news/001 - 2026-05-14.md"
+    },
+    {
+      "title": "001 - 2026-05-14.md",
+      "type": "master",
+      "date": "2026-05-14",
+      "path": "Processed/MASTER Report/001 - 2026-05-14.md"
+    }
+  ],
+  "pdfReports": [
+    {
+      "title": "001 - 2026-05-14.pdf",
+      "type": "pdf",
+      "date": "2026-05-14",
+      "path": "Processed/PDF Reports/001 - 2026-05-14.pdf"
+    }
+  ],
+  "days": [
+    {
+      "date": "2026-05-14",
+      "headline": "Can Gio infrastructure leads the daily Vietnam development narrative",
+      "summary": "The strongest market signal is the proposed Rung Sac Road expansion, which could unlock southern Ho Chi Minh City real estate and tourism connectivity; a second theme shows traditional craft villages using digital storytelling to build consumer and cultural value.",
+      "categories": [
+        {
+          "name": "Vietnam Corporate News",
+          "industries": [
+            {
+              "name": "Real Estate",
+              "items": [
+                {
+                  "id": "2026-05-14-news-001",
+                  "title": "Rung Sac Road expansion could unlock Can Gio real estate and tourism flows",
+                  "category": "Vietnam Corporate News",
+                  "industry": "Real Estate",
+                  "geography": "Vietnam",
+                  "companies": [
+                    "Cong ty CP Do thi Du lich Can Gio",
+                    "Vingroup"
+                  ],
+                  "themes": [
+                    "Infrastructure",
+                    "Urbanization",
+                    "Real Estate Catalyst"
+                  ],
+                  "summary": "HCMC has allowed the Can Gio urban-tourism developer to study a PPP proposal to widen Rung Sac Road from 6 to 10 lanes.",
+                  "details": "The more than 35 km corridor is the key road link from central HCMC to Can Gio, and the proposed expansion is tied to future traffic from Can Gio bridge, the coastal urban area, Vung Tau, Long Thanh Airport, and the Ben Luc - Long Thanh expressway corridor.",
+                  "marketImpact": "Positive long-term signal for Can Gio land accessibility, construction demand, southern HCMC services, and Vingroup-linked urban development exposure, but still subject to approval, financing, and environmental execution risk.",
+                  "risks": [
+                    "Proposal-stage approval risk",
+                    "PPP financing uncertainty",
+                    "Environmental sensitivity in mangrove/coastal areas",
+                    "Traffic demand depends on adjacent project completion"
+                  ],
+                  "opportunities": [
+                    "Transport-led land value uplift",
+                    "Construction and materials demand",
+                    "Tourism and service-sector activation",
+                    "Improved connectivity to Long Thanh Airport and regional corridors"
+                  ],
+                  "source": {
+                    "label": "Thanh Nien",
+                    "url": "https://thanhnien.vn/toan-canh-tuyen-duong-rung-sac-xuyen-rung-can-gio-sap-mo-rong-len-10-lan-xe-185260513235829858.htm",
+                    "rawPath": "raw/old news/2026-05-14/Toàn cảnh tuyến đường Rừng Sác xuyên rừng Cần Giờ sắp mở rộng lên 10 làn xe.md"
+                  },
+                  "wikiNotes": [
+                    {
+                      "title": "Can Gio - Rung Sac Road Expansion",
+                      "path": "wiki/Vietnam Enterprises/Real Estate/Can Gio - Rung Sac Road Expansion.md"
+                    }
+                  ],
+                  "reports": [
+                    {
+                      "title": "001 - 2026-05-14.md",
+                      "path": "Processed/Report of news/001 - 2026-05-14.md",
+                      "anchor": "can-gio-rung-sac-road-expansion-is-a-transport-catalyst-for-southern-hcmc-real-estate"
+                    },
+                    {
+                      "title": "MASTER 001 - 2026-05-14.md",
+                      "path": "Processed/MASTER Report/001 - 2026-05-14.md",
+                      "anchor": "executive-synthesis"
+                    }
+                  ],
+                  "tags": [
+                    "#source/news",
+                    "#company/vietnam",
+                    "#sector/real-estate",
+                    "#sector/construction",
+                    "#macro/infrastructure",
+                    "#macro/urbanization"
+                  ],
+                  "processedAt": "2026-05-14T12:14:23+07:00"
+                }
+              ]
+            },
+            {
+              "name": "Consumer Goods",
+              "items": [
+                {
+                  "id": "2026-05-14-news-002",
+                  "title": "Traditional craft villages gain visibility through digital-era storytelling",
+                  "category": "Vietnam Corporate News",
+                  "industry": "Consumer Goods",
+                  "geography": "Vietnam",
+                  "companies": [],
+                  "themes": [
+                    "Heritage Economy",
+                    "Consumer Goods",
+                    "Cultural Tourism"
+                  ],
+                  "summary": "A Ho Chi Minh City Book Street exhibition uses 19 photo sets to promote craft villages through youth media and cultural storytelling.",
+                  "details": "The exhibit features craft clusters across HCMC, Dong Nai, Dong Thap, Tay Ninh, and other localities, including ceramics, rice paper, mat weaving, bamboo screens, lacquer, incense, salt, basketry, woodcraft, brocade, and lion-head making.",
+                  "marketImpact": "Soft positive signal for heritage consumer goods, local tourism, experiential retail, publishing, and rural SME development, though monetization depends on distribution, branding, and e-commerce channels.",
+                  "risks": [
+                    "Weak conversion from cultural visibility to revenue",
+                    "Fragmented producer base",
+                    "Authenticity risk if commercialization bypasses artisans"
+                  ],
+                  "opportunities": [
+                    "Craft-village tourism routes",
+                    "Premium handmade goods branding",
+                    "Youth-led digital marketing",
+                    "OCOP and local retail channel development"
+                  ],
+                  "source": {
+                    "label": "Thanh Nien",
+                    "url": "https://thanhnien.vn/lang-nghe-viet-trong-thoi-dai-so-giu-hon-xua-bang-cach-ke-moi-18526051410574712.htm",
+                    "rawPath": "raw/old news/2026-05-14/Làng nghề Việt trong thời đại số Giữ hồn xưa bằng cách kể mới.md"
+                  },
+                  "wikiNotes": [
+                    {
+                      "title": "Vietnam Traditional Craft Villages - Digital Heritage Promotion",
+                      "path": "wiki/Vietnam Enterprises/Consumer Goods/Vietnam Traditional Craft Villages - Digital Heritage Promotion.md"
+                    }
+                  ],
+                  "reports": [
+                    {
+                      "title": "001 - 2026-05-14.md",
+                      "path": "Processed/Report of news/001 - 2026-05-14.md",
+                      "anchor": "digital-storytelling-gives-traditional-craft-villages-a-clearer-consumer-and-tourism-channel"
+                    },
+                    {
+                      "title": "MASTER 001 - 2026-05-14.md",
+                      "path": "Processed/MASTER Report/001 - 2026-05-14.md",
+                      "anchor": "executive-synthesis"
+                    }
+                  ],
+                  "tags": [
+                    "#source/news",
+                    "#company/vietnam",
+                    "#sector/consumer-goods",
+                    "#sector/retail",
+                    "#macro/consumer-demand",
+                    "#macro/rural-economy"
+                  ],
+                  "processedAt": "2026-05-14T12:14:23+07:00"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "International Corporate News",
+          "industries": []
+        },
+        {
+          "name": "Vietnam Macro",
+          "industries": []
+        },
+        {
+          "name": "International Macro",
+          "industries": []
+        }
+      ]
+    }
+  ]
+}
+  </script>
+
+  <div class="shell" data-theme="dark">
+    <nav class="nav">
+      <div class="nav-inner">
+        <a class="brand" href="#top" aria-label="JayVault home">
+          <strong>JayVault</strong>
+          <span>Market Intelligence OS</span>
+        </a>
+        <div class="nav-links" aria-label="Primary">
+          <a href="#intelligence">Daily Intelligence</a>
+          <a href="#reports">Reports</a>
+          <a href="#pipeline">Automation</a>
+          <a href="#graph">Knowledge Graph</a>
+        </div>
+        <div class="nav-actions">
+          <button class="button primary" type="button" id="refreshButton">Refresh Data</button>
+          <button class="button ghost" type="button" id="themeButton">Light Mode</button>
+        </div>
+      </div>
+    </nav>
+
+    <header class="stage" id="top">
+      <div class="vertical-mark">JAYVAULT — 2026</div>
+      <section class="hero" aria-labelledby="heroTitle">
+        <div>
+          <p class="eyebrow" id="generatedMeta">Loading intelligence layer</p>
+          <h1 id="heroTitle">News enters raw. <em>Conviction exits structured.</em></h1>
+        </div>
+        <div class="hero-copy">
+          <p id="heroSummary">Daily market intelligence from immutable Obsidian sources, generated reports, linked wiki notes, and traceable evidence.</p>
+          <div class="status-card">
+            <div class="status-line"><span class="status-dot" id="statusDot"></span><span id="statusText">Dashboard ready</span></div>
+            <button class="button" type="button" id="secondaryRefreshButton">Run Internal Sync</button>
+          </div>
+        </div>
+      </section>
+      <section class="metrics" id="metrics" aria-label="Coverage metrics"></section>
+    </header>
+
+    <main class="main">
+      <aside class="rail" aria-label="Filters and timeline">
+        <section class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">Timeline</h2>
+            <span class="pill" id="timelineCount">0 days</span>
+          </div>
+          <div class="timeline" id="timeline"></div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">Filters</h2>
+            <button class="button ghost" type="button" id="resetButton">Reset</button>
+          </div>
+          <div class="filter-panel">
+            <div class="field">
+              <label for="searchInput">Search</label>
+              <input id="searchInput" type="search" placeholder="Company, topic, source">
+            </div>
+            <div class="field">
+              <label for="categoryFilter">Category</label>
+              <select id="categoryFilter"></select>
+            </div>
+            <div class="field">
+              <label for="industryFilter">Industry</label>
+              <select id="industryFilter"></select>
+            </div>
+            <div class="field">
+              <label for="companyFilter">Company</label>
+              <select id="companyFilter"></select>
+            </div>
+            <div class="field">
+              <label for="themeFilter">Theme</label>
+              <select id="themeFilter"></select>
+            </div>
+          </div>
+        </section>
+      </aside>
+
+      <div class="content">
+        <section class="section" id="intelligence">
+          <div class="section-heading">
+            <div class="section-number">01</div>
+            <h2>Daily news intelligence.</h2>
+          </div>
+          <article class="daily-brief" aria-labelledby="dailyHeadline">
+            <div>
+              <p class="eyebrow" id="selectedDate">Current Session</p>
+              <h3 id="dailyHeadline">No processed intelligence yet</h3>
+              <p id="dailyNarrative">Add files to raw/news, then run Refresh Data from the local automation service.</p>
+            </div>
+            <div class="brief-stats">
+              <div><span>Items</span><strong id="dayItems">0</strong></div>
+              <div><span>Sectors</span><strong id="daySectors">0</strong></div>
+              <div><span>Sources</span><strong id="daySources">0</strong></div>
+            </div>
+          </article>
+          <div class="intelligence-list" id="intelligenceList"></div>
+        </section>
+
+        <section class="section" id="reports">
+          <div class="section-heading">
+            <div class="section-number">02</div>
+            <h2>Report center and PDF queue.</h2>
+          </div>
+          <div class="cards-grid" id="reportGrid"></div>
+        </section>
+
+        <section class="section" id="pipeline">
+          <div class="section-heading">
+            <div class="section-number">03</div>
+            <h2>Internal processing workflow.</h2>
+          </div>
+          <div class="pipeline">
+            <div class="pipeline-row">
+              <strong>01</strong>
+              <div><h3>Detect</h3><p>Watcher scans raw/news and builds a processing manifest without editing raw files.</p></div>
+              <span class="pill">raw/news</span>
+            </div>
+            <div class="pipeline-row">
+              <strong>02</strong>
+              <div><h3>Classify</h3><p>Parser extracts metadata, entities, companies, industries, macro themes, source URL, and publication date.</p></div>
+              <span class="pill">AI-ready</span>
+            </div>
+            <div class="pipeline-row">
+              <strong>03</strong>
+              <div><h3>Generate</h3><p>Daily reports, master synthesis, wiki notes, dashboard JSON, and PDF-ready artifacts are generated as one transaction.</p></div>
+              <span class="pill">reports</span>
+            </div>
+            <div class="pipeline-row">
+              <strong>04</strong>
+              <div><h3>Archive</h3><p>Only fully processed news files are moved into raw/old news/YYYY-MM-DD after verification.</p></div>
+              <span class="pill">immutable</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="section" id="graph">
+          <div class="section-heading">
+            <div class="section-number">04</div>
+            <h2>Search and knowledge graph.</h2>
+          </div>
+          <div class="cards-grid" id="graphGrid"></div>
+        </section>
+      </div>
+    </main>
+
+    <footer>
+      <span>JayVault intelligence is generated from immutable raw files, reports, and wiki notes.</span>
+      <span id="footerMeta">Vault ready</span>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const CATEGORY_ORDER = [
+      "Vietnam Corporate News",
+      "International Corporate News",
+      "Vietnam Macro",
+      "International Macro"
+    ];
+
+    const LEGACY_CATEGORY_MAP = {
+      "Vietnam Enterprise News": "Vietnam Corporate News",
+      "Global Enterprise News": "International Corporate News",
+      "Vietnam Macro News": "Vietnam Macro",
+      "Global Macro News": "International Macro"
+    };
+
+    const state = {
+      activeDate: null,
+      query: "",
+      category: "All",
+      industry: "All",
+      company: "All",
+      theme: "All",
+      refreshing: false
+    };
+
+    let vaultData = parseEmbeddedData();
+
+    const elements = {
+      shell: document.querySelector(".shell"),
+      generatedMeta: document.getElementById("generatedMeta"),
+      footerMeta: document.getElementById("footerMeta"),
+      heroSummary: document.getElementById("heroSummary"),
+      metrics: document.getElementById("metrics"),
+      timeline: document.getElementById("timeline"),
+      timelineCount: document.getElementById("timelineCount"),
+      searchInput: document.getElementById("searchInput"),
+      categoryFilter: document.getElementById("categoryFilter"),
+      industryFilter: document.getElementById("industryFilter"),
+      companyFilter: document.getElementById("companyFilter"),
+      themeFilter: document.getElementById("themeFilter"),
+      resetButton: document.getElementById("resetButton"),
+      refreshButton: document.getElementById("refreshButton"),
+      secondaryRefreshButton: document.getElementById("secondaryRefreshButton"),
+      themeButton: document.getElementById("themeButton"),
+      statusDot: document.getElementById("statusDot"),
+      statusText: document.getElementById("statusText"),
+      selectedDate: document.getElementById("selectedDate"),
+      dailyHeadline: document.getElementById("dailyHeadline"),
+      dailyNarrative: document.getElementById("dailyNarrative"),
+      dayItems: document.getElementById("dayItems"),
+      daySectors: document.getElementById("daySectors"),
+      daySources: document.getElementById("daySources"),
+      intelligenceList: document.getElementById("intelligenceList"),
+      reportGrid: document.getElementById("reportGrid"),
+      graphGrid: document.getElementById("graphGrid"),
+      toast: document.getElementById("toast")
+    };
+
+    const emptyDay = {
+      date: new Date().toISOString().slice(0, 10),
+      headline: "No processed intelligence yet",
+      summary: "Drop Markdown captures into raw/news and run Refresh Data.",
+      categories: CATEGORY_ORDER.map((name) => ({ name, industries: [] }))
+    };
+
+    function parseEmbeddedData() {
+      try {
+        return JSON.parse(document.getElementById("jayvault-data").textContent);
+      } catch (error) {
+        return { vaultName: "Jayvault", generatedAt: new Date().toISOString(), dashboardVersion: "2.0.0", reports: [], pdfReports: [], days: [] };
+      }
+    }
+
+    function canonicalCategory(category) {
+      return LEGACY_CATEGORY_MAP[category] || category || "Unclassified";
+    }
+
+    function getDays() {
+      const days = Array.isArray(vaultData.days) ? vaultData.days : [];
+      return days.length ? days : [emptyDay];
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function normalizePath(path) {
+      return String(path || "").replace(/\\/g, "/");
+    }
+
+    function encodePath(path) {
+      return normalizePath(path).split("/").map(encodeURIComponent).join("/");
+    }
+
+    function obsidianLink(path) {
+      const vault = encodeURIComponent(vaultData.vaultName || "Jayvault");
+      const file = encodeURIComponent(normalizePath(path).replace(/\.md$/i, ""));
+      return `obsidian://open?vault=${vault}&file=${file}`;
+    }
+
+    function formatDate(value) {
+      const date = new Date(`${value}T00:00:00`);
+      if (Number.isNaN(date.getTime())) return value || "Unknown";
+      return date.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "2-digit" });
+    }
+
+    function formatDateTime(value) {
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) return value || "Unknown";
+      return date.toLocaleString(undefined, { year: "numeric", month: "short", day: "2-digit", hour: "2-digit", minute: "2-digit" });
+    }
+
+    function flattenItems(days = getDays()) {
+      return days.flatMap((day) => {
+        const categories = Array.isArray(day.categories) ? day.categories : [];
+        return categories.flatMap((category) => {
+          const categoryName = canonicalCategory(category.name || category.category);
+          const industries = Array.isArray(category.industries) && category.industries.length
+            ? category.industries
+            : [{ name: category.industry || "Other", items: category.items || [] }];
+          return industries.flatMap((industry) => {
+            const industryName = industry.name || industry.industry || "Other";
+            return (industry.items || []).map((item) => ({
+              ...item,
+              date: day.date,
+              category: canonicalCategory(item.category || categoryName),
+              industry: item.industry || industryName,
+              dayHeadline: day.headline,
+              daySummary: day.summary
+            }));
+          });
+        });
+      });
+    }
+
+    function unique(values) {
+      return Array.from(new Set(values.filter(Boolean))).sort((a, b) => a.localeCompare(b));
+    }
+
+    function getDay(date) {
+      return getDays().find((day) => day.date === date) || getDays()[0];
+    }
+
+    function groupBy(items, getter) {
+      return items.reduce((groups, item) => {
+        const key = getter(item) || "Other";
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key).push(item);
+        return groups;
+      }, new Map());
+    }
+
+    function sourceKey(item) {
+      const source = item.source || {};
+      return source.url || source.rawPath || source.label || item.id || item.title;
+    }
+
+    function itemText(item) {
+      return [
+        item.title,
+        item.summary,
+        item.details,
+        item.marketImpact,
+        item.category,
+        item.industry,
+        item.geography,
+        ...(item.companies || []),
+        ...(item.themes || []),
+        ...(item.tags || [])
+      ].join(" ").toLowerCase();
+    }
+
+    function matchesFilters(item) {
+      const query = state.query.trim().toLowerCase();
+      return (!query || itemText(item).includes(query))
+        && (state.category === "All" || item.category === state.category)
+        && (state.industry === "All" || item.industry === state.industry)
+        && (state.company === "All" || (item.companies || []).includes(state.company))
+        && (state.theme === "All" || (item.themes || []).includes(state.theme) || (item.tags || []).includes(state.theme));
+    }
+
+    function renderOptions(select, values, current) {
+      select.innerHTML = ["All", ...values].map((value) => `<option value="${escapeHtml(value)}"${value === current ? " selected" : ""}>${escapeHtml(value)}</option>`).join("");
+    }
+
+    function renderFilters() {
+      const items = flattenItems();
+      renderOptions(elements.categoryFilter, CATEGORY_ORDER, state.category);
+      renderOptions(elements.industryFilter, unique(items.map((item) => item.industry)), state.industry);
+      renderOptions(elements.companyFilter, unique(items.flatMap((item) => item.companies || [])), state.company);
+      renderOptions(elements.themeFilter, unique(items.flatMap((item) => [...(item.themes || []), ...(item.tags || [])])), state.theme);
+      elements.searchInput.value = state.query;
+    }
+
+    function renderMetrics() {
+      const items = flattenItems();
+      const companies = unique(items.flatMap((item) => item.companies || []));
+      const reports = new Set([...(vaultData.reports || []).map((report) => report.path), ...items.flatMap((item) => (item.reports || []).map((report) => report.path))]);
+      const notes = new Set(items.flatMap((item) => (item.wikiNotes || []).map((note) => note.path)));
+      const metricRows = [
+        ["Items", items.length],
+        ["Companies", companies.length],
+        ["Reports", reports.size],
+        ["Wiki Notes", notes.size]
+      ];
+      elements.metrics.innerHTML = metricRows.map(([label, value]) => `<div class="metric"><strong>${escapeHtml(value)}</strong><span>${escapeHtml(label)}</span></div>`).join("");
+    }
+
+    function renderTimeline() {
+      const days = getDays().slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
+      if (!state.activeDate) state.activeDate = days[0]?.date || emptyDay.date;
+      elements.timelineCount.textContent = `${days.length} day${days.length === 1 ? "" : "s"}`;
+      elements.timeline.innerHTML = days.map((day) => {
+        const itemCount = flattenItems([day]).length;
+        const active = day.date === state.activeDate ? " active" : "";
+        return `<button class="day-button${active}" type="button" data-date="${escapeHtml(day.date)}"><strong>${escapeHtml(formatDate(day.date))}</strong><span>${itemCount} intelligence nodes</span></button>`;
+      }).join("");
+      elements.timeline.querySelectorAll("[data-date]").forEach((button) => {
+        button.addEventListener("click", () => {
+          state.activeDate = button.dataset.date;
+          render();
+        });
+      });
+    }
+
+    function renderDailyBrief(dayItems) {
+      const day = getDay(state.activeDate);
+      const sectors = new Set(dayItems.map((item) => item.industry).filter(Boolean));
+      elements.selectedDate.textContent = formatDate(day.date);
+      elements.dailyHeadline.textContent = day.headline || dayItems[0]?.title || emptyDay.headline;
+      elements.dailyNarrative.textContent = day.summary || emptyDay.summary;
+      elements.heroSummary.textContent = day.summary || "Daily market intelligence from immutable Obsidian sources.";
+      elements.dayItems.textContent = dayItems.length;
+      elements.daySectors.textContent = sectors.size;
+      elements.daySources.textContent = new Set(dayItems.map(sourceKey)).size;
+    }
+
+    function actionLinks(item) {
+      const links = [];
+      const source = item.source || {};
+      if (source.url) links.push(`<a href="${escapeHtml(source.url)}" target="_blank" rel="noreferrer">Original Source</a>`);
+      if (source.rawPath) links.push(`<a href="${escapeHtml(encodePath(source.rawPath))}">Vault Source</a>`);
+      (item.wikiNotes || []).forEach((note) => links.push(`<a href="${escapeHtml(obsidianLink(note.path))}">Open Wiki</a>`));
+      (item.reports || []).forEach((report) => {
+        const anchor = report.anchor ? `#${encodeURIComponent(report.anchor)}` : "";
+        links.push(`<a href="${escapeHtml(encodePath(report.path) + anchor)}">Open Report</a>`);
+      });
+      return links.join("");
+    }
+
+    function renderNode(item) {
+      const risks = item.risks || [];
+      const opportunities = item.opportunities || [];
+      return `
+        <details class="node">
+          <summary>
+            <div class="node-title">
+              <strong>${escapeHtml(item.title || "Untitled intelligence node")}</strong>
+              <span>${escapeHtml(item.summary || item.marketImpact || "No summary available")}</span>
+            </div>
+            <span class="pill">${escapeHtml(item.geography || "N/A")}</span>
+          </summary>
+          <div class="node-body">
+            ${item.details ? `<p>${escapeHtml(item.details)}</p>` : ""}
+            ${item.marketImpact ? `<p><strong>Market impact:</strong> ${escapeHtml(item.marketImpact)}</p>` : ""}
+            <div class="node-grid">
+              <div class="mini-block"><h4>Risks</h4>${risks.length ? `<ul>${risks.map((risk) => `<li>${escapeHtml(risk)}</li>`).join("")}</ul>` : "<p>No explicit risks tagged.</p>"}</div>
+              <div class="mini-block"><h4>Opportunities</h4>${opportunities.length ? `<ul>${opportunities.map((opportunity) => `<li>${escapeHtml(opportunity)}</li>`).join("")}</ul>` : "<p>No explicit opportunities tagged.</p>"}</div>
+            </div>
+            <div class="chip-row">
+              ${(item.companies || []).map((company) => `<span class="pill">${escapeHtml(company)}</span>`).join("")}
+              ${(item.themes || []).map((theme) => `<span class="pill">${escapeHtml(theme)}</span>`).join("")}
+              ${(item.tags || []).map((tag) => `<span class="pill">${escapeHtml(tag)}</span>`).join("")}
+            </div>
+            <div class="action-row">${actionLinks(item)}</div>
+          </div>
+        </details>
+      `;
+    }
+
+    function renderCategory(categoryName, items, index) {
+      const grouped = groupBy(items, (item) => item.industry);
+      const industryMarkup = Array.from(grouped.entries()).map(([industry, industryItems]) => `
+        <div class="industry">
+          <div class="industry-name">${escapeHtml(industry)} / ${industryItems.length}</div>
+          <div class="nodes">${industryItems.map(renderNode).join("")}</div>
+        </div>
+      `).join("");
+      return `
+        <details class="category" ${index === 0 ? "open" : ""}>
+          <summary>
+            <div class="category-title"><span>${String(index + 1).padStart(2, "0")}</span><h3>${escapeHtml(categoryName)}</h3></div>
+            <span class="pill">${items.length} nodes</span>
+          </summary>
+          ${items.length ? industryMarkup : `<div class="industry"><div class="industry-name">No signal</div><div class="empty">No matching intelligence for this group.</div></div>`}
+        </details>
+      `;
+    }
+
+    function renderIntelligence(dayItems) {
+      const filtered = dayItems.filter(matchesFilters).sort((a, b) => CATEGORY_ORDER.indexOf(a.category) - CATEGORY_ORDER.indexOf(b.category) || a.industry.localeCompare(b.industry) || a.title.localeCompare(b.title));
+      const grouped = groupBy(filtered, (item) => item.category);
+      const categories = state.category === "All" ? CATEGORY_ORDER : [state.category];
+      elements.intelligenceList.innerHTML = categories.map((category, index) => renderCategory(category, grouped.get(category) || [], index)).join("");
+    }
+
+    function renderReports() {
+      const reports = vaultData.reports || [];
+      const pdfReports = vaultData.pdfReports || [];
+      const cards = [
+        ...reports.map((report) => ({ ...report, label: report.type === "master" ? "Master synthesis" : "Markdown report", href: report.path })),
+        ...pdfReports.map((report) => ({ ...report, label: "PDF artifact", href: report.path }))
+      ];
+      if (!cards.length) {
+        elements.reportGrid.innerHTML = `<div class="empty">No reports generated yet.</div>`;
+        return;
+      }
+      elements.reportGrid.innerHTML = cards.map((report) => `
+        <article class="report-card">
+          <div>
+            <span class="pill">${escapeHtml(report.label || report.type || "report")}</span>
+            <h3>${escapeHtml(report.title || report.path)}</h3>
+            <p>${escapeHtml(report.date || "No date")}</p>
+          </div>
+          <div class="action-row"><a href="${escapeHtml(encodePath(report.href || report.path))}">Open</a></div>
+        </article>
+      `).join("");
+    }
+
+    function renderGraph() {
+      const items = flattenItems();
+      const companies = unique(items.flatMap((item) => item.companies || []));
+      const industries = unique(items.map((item) => item.industry));
+      const themes = unique(items.flatMap((item) => item.themes || []));
+      const blocks = [
+        ["Companies", companies],
+        ["Industries", industries],
+        ["Themes", themes]
+      ];
+      elements.graphGrid.innerHTML = blocks.map(([title, values]) => `
+        <article class="report-card">
+          <div>
+            <span class="pill">${values.length} linked</span>
+            <h3>${escapeHtml(title)}</h3>
+          </div>
+          <div class="chip-row">${values.length ? values.slice(0, 18).map((value) => `<span class="pill">${escapeHtml(value)}</span>`).join("") : "<span class='pill'>No data yet</span>"}</div>
+        </article>
+      `).join("");
+    }
+
+    function renderMeta() {
+      const itemCount = flattenItems().length;
+      elements.generatedMeta.textContent = `${itemCount} nodes | Generated ${formatDateTime(vaultData.generatedAt)}`;
+      elements.footerMeta.textContent = `Vault: ${vaultData.vaultName || "Jayvault"} | Dashboard ${vaultData.dashboardVersion || "2.0.0"}`;
+    }
+
+    function render() {
+      renderMeta();
+      renderMetrics();
+      renderTimeline();
+      renderFilters();
+      const dayItems = flattenItems([getDay(state.activeDate)]);
+      renderDailyBrief(dayItems);
+      renderIntelligence(dayItems);
+      renderReports();
+      renderGraph();
+    }
+
+    function setStatus(message, mode = "ok") {
+      elements.statusText.textContent = message;
+      elements.statusDot.classList.toggle("warn", mode !== "ok");
+    }
+
+    function showToast(message) {
+      elements.toast.textContent = message;
+      elements.toast.classList.add("show");
+      window.setTimeout(() => elements.toast.classList.remove("show"), 4600);
+    }
+
+    async function loadDashboardData({ bustCache = false } = {}) {
+      try {
+        const url = `dashboard-data.json${bustCache ? `?ts=${Date.now()}` : ""}`;
+        const response = await fetch(url, { cache: "no-store" });
+        if (!response.ok) throw new Error(`Data request failed: ${response.status}`);
+        vaultData = await response.json();
+        state.activeDate = null;
+        render();
+        setStatus("Dashboard data loaded", "ok");
+        return true;
+      } catch (error) {
+        setStatus("Using embedded dashboard data", "warn");
+        return false;
+      }
+    }
+
+    async function refreshFromBackend() {
+      if (state.refreshing) return;
+      state.refreshing = true;
+      elements.refreshButton.disabled = true;
+      elements.secondaryRefreshButton.disabled = true;
+      setStatus("Running internal sync", "warn");
+      try {
+        const response = await fetch("/api/refresh", { method: "POST" });
+        if (!response.ok) throw new Error(`Refresh failed: ${response.status}`);
+        const payload = await response.json();
+        if (payload.dashboard) {
+          vaultData = payload.dashboard;
+          state.activeDate = null;
+          render();
+        } else {
+          await loadDashboardData({ bustCache: true });
+        }
+        setStatus(`Synced ${payload.processed_count || 0} new files`, "ok");
+        showToast(`Refresh complete. Processed ${payload.processed_count || 0} new files.`);
+      } catch (error) {
+        await loadDashboardData({ bustCache: true });
+        setStatus("Start automation server for live refresh", "warn");
+        showToast("Refresh button needs the local backend. Run: python automation/jayvault_processor.py --serve --watch");
+      } finally {
+        state.refreshing = false;
+        elements.refreshButton.disabled = false;
+        elements.secondaryRefreshButton.disabled = false;
+      }
+    }
+
+    function setTheme(theme) {
+      elements.shell.dataset.theme = theme;
+      elements.themeButton.textContent = theme === "dark" ? "Light Mode" : "Dark Mode";
+      localStorage.setItem("jayvault-theme", theme);
+    }
+
+    elements.searchInput.addEventListener("input", (event) => {
+      state.query = event.target.value;
+      renderIntelligence(flattenItems([getDay(state.activeDate)]));
+    });
+    elements.categoryFilter.addEventListener("change", (event) => { state.category = event.target.value; render(); });
+    elements.industryFilter.addEventListener("change", (event) => { state.industry = event.target.value; render(); });
+    elements.companyFilter.addEventListener("change", (event) => { state.company = event.target.value; render(); });
+    elements.themeFilter.addEventListener("change", (event) => { state.theme = event.target.value; render(); });
+    elements.resetButton.addEventListener("click", () => {
+      state.query = "";
+      state.category = "All";
+      state.industry = "All";
+      state.company = "All";
+      state.theme = "All";
+      render();
+    });
+    elements.refreshButton.addEventListener("click", refreshFromBackend);
+    elements.secondaryRefreshButton.addEventListener("click", refreshFromBackend);
+    elements.themeButton.addEventListener("click", () => setTheme(elements.shell.dataset.theme === "dark" ? "light" : "dark"));
+
+    setTheme(localStorage.getItem("jayvault-theme") || "dark");
+    render();
+    loadDashboardData();
+  </script>
+</body>
+</html>
